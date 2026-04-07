@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masters Pool 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f1ec;color:#111;min-height:100vh}
+.app{max-width:920px;margin:0 auto;padding:1rem}
+.header{background:#1a5c2e;color:#fff;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header h1{font-size:20px;font-weight:600}
+.header-sub{font-size:12px;opacity:0.75;margin-top:2px}
+.badge{background:rgba(255,255,255,0.18);border-radius:6px;padding:3px 10px;font-size:12px}
+.card{background:#fff;border:1px solid #e0ddd6;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:1rem}
+input,select{width:100%;padding:9px 12px;border:1px solid #d0cdc6;border-radius:8px;font-size:14px;background:#fff;color:#111;outline:none;transition:border-color 0.15s;font-family:inherit}
+input:focus,select:focus{border-color:#1a5c2e;box-shadow:0 0 0 3px rgba(26,92,46,0.1)}
+label{display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:600}
+.btn{padding:9px 20px;border-radius:8px;border:1px solid #d0cdc6;background:#fff;color:#111;font-size:14px;cursor:pointer;transition:all 0.15s;font-family:inherit;font-weight:500}
+.btn:hover{background:#f5f5f0}
+.btn-primary{background:#1a5c2e;color:#fff;border-color:#1a5c2e}
+.btn-primary:hover{background:#145024}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-danger{background:#c0392b;color:#fff;border-color:#c0392b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.stat-card{background:#f5f5f0;border-radius:8px;padding:12px;text-align:center}
+.stat-val{font-size:26px;font-weight:700;color:#1a5c2e}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px}
+.tab-bar{display:flex;gap:4px;margin-bottom:1rem;background:#e8e5df;padding:4px;border-radius:10px;flex-wrap:wrap}
+.tab{flex:1;min-width:80px;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:#666;border:none;background:transparent;font-family:inherit;transition:all 0.15s}
+.tab.active{background:#fff;color:#1a5c2e;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.standings-row{display:grid;grid-template-columns:36px 1fr 80px 80px;gap:8px;align-items:center;padding:10px 12px;border-radius:8px;margin-bottom:4px;font-size:14px}
+.standings-row:nth-child(odd){background:#f9f8f5}
+.standings-row.me{background:#e6f4ec;border:1px solid #a8d5b5}
+.rank-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#e8e5df;color:#666}
+.rank-1{background:#f0c030;color:#7a5e00}
+.rank-2{background:#c8d0d8;color:#3a4248}
+.rank-3{background:#c8956a;color:#5a3010}
+.golfer-tag{display:inline-flex;align-items:center;gap:3px;background:#eee;border-radius:4px;padding:2px 6px;font-size:11px;margin:2px}
+.golfer-tag .pts{color:#1a5c2e;font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:7px 8px;font-size:11px;font-weight:600;color:#888;border-bottom:1px solid #e8e5df;background:#fafaf8}
+.tbl td{padding:8px;border-bottom:1px solid #f0ede8}
+.tbl tr:last-child td{border-bottom:none}
+.score-neg{color:#1a5c2e;font-weight:700}
+.score-pos{color:#c0392b;font-weight:700}
+.score-e{color:#888}
+.made-badge{font-size:10px;padding:2px 6px;border-radius:4px;background:#e6f4ec;color:#1a5c2e;font-weight:600}
+.cut-badge{font-size:10px;padding:2px 6px;border-radius:4px;background:#fce8e8;color:#c0392b;font-weight:600}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem;line-height:1.5}
+.alert-info{background:#e8f0fb;color:#1a4a8a;border:1px solid #b8d0f0}
+.alert-success{background:#e6f4ec;color:#1a5c2e;border:1px solid #a8d5b5}
+.alert-gold{background:#fdf6e3;color:#7a5e00;border:1px solid #f0d060}
+.empty{text-align:center;color:#aaa;padding:2rem;font-size:13px}
+.divider{height:1px;background:#f0ede8;margin:1rem 0}
+.green{color:#1a5c2e}
+.potential{color:#2d7d9a;font-weight:600}
+.admin-row{display:grid;grid-template-columns:1.8fr 48px 58px 45px 48px 62px 60px 28px;gap:5px;margin-bottom:6px;align-items:end}
+@media(max-width:700px){.admin-row{grid-template-columns:1fr 1fr;}.admin-row>*{min-width:0}}
+.search-box{position:relative;margin-bottom:1rem}
+.search-box input{padding-left:32px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app" id="root"></div>
+<script>
+// ── Complete 2026 Masters Field (91 players confirmed) ────────────────────
+const FIELD_2026 = [
+  "Scottie Scheffler","Rory McIlroy","Jon Rahm","Ludvig Åberg","Xander Schauffele",
+  "Collin Morikawa","Tommy Fleetwood","Bryson DeChambeau","Cameron Young","Justin Rose",
+  "Si Woo Kim","Jake Knapp","Russell Henley","Corey Conners","Min Woo Lee",
+  "Robert MacIntyre","Sungjae Im","Max Homa","Brian Harman","Tony Finau",
+  "Viktor Hovland","Patrick Cantlay","Akshay Bhatia","Keegan Bradley","Jason Day",
+  "Jordan Spieth","Justin Thomas","Brooks Koepka","Hideki Matsuyama","Adam Scott",
+  "Dustin Johnson","Cameron Smith","Matt Fitzpatrick","Wyndham Clark","Tyrrell Hatton",
+  "Sam Burns","Daniel Berger","Harris English","Jacob Bridgeman","Michael Brennan",
+  "Haotong Li","Sam Stevens","Nick Taylor","Ryan Fox","Ben Griffin",
+  "Carlos Ortiz","Kurt Kitayama","Alex Noren","Casey Jarvis","Johnny Keefer",
+  "Max Greyserman","Tom Kim","Sepp Straka","Will Zalatoris","Patrick Reed",
+  "Sergio Garcia","Bubba Watson","Danny Willett","Charl Schwartzel","Zach Johnson",
+  "Angel Cabrera","Fred Couples","Jose Maria Olazabal","Vijay Singh","Bernhard Langer",
+  "Mike Weir","J.T. Poston","Taylor Pendrith","Aaron Rai","Davis Thompson",
+  "Nico Echavarria","Brian Campbell","Matthieu Pavon","Christiaan Bezuidenhout",
+  "An Byeong-hun","Thomas Detry","Billy Horschel","J.J. Spaun","Thriston Lawrence",
+  "Matt McCarty","Maverick McNealy","Adam Schenk","Cameron Davis",
+  "a-Ethan Fang","a-Mason Howell","a-Jackson Herrington","a-Brandon Holtz",
+  "a-Fifa Laopakdee","a-Mateo Pulcini"
+].sort((a,b)=>a.replace('a-','').localeCompare(b.replace('a-','')));
+
+// ── Scoring ───────────────────────────────────────────────────────────────
+const POINTS_TABLE = [
+  {label:"1st",pts:100},{label:"2nd",pts:75},{label:"3rd",pts:60},
+  {label:"4th",pts:50},{label:"5th",pts:45},{label:"6–10",pts:35},
+  {label:"11–15",pts:25},{label:"16–20",pts:20},{label:"21–30",pts:10},
+  {label:"31–40",pts:5},{label:"Made Cut (41+)",pts:2},{label:"Missed Cut",pts:0}
+];
+
+function posPoints(pos,madeCut){
+  if(!madeCut)return 0;
+  if(pos===1)return 100; if(pos===2)return 75; if(pos===3)return 60;
+  if(pos===4)return 50; if(pos===5)return 45;
+  if(pos<=10)return 35; if(pos<=15)return 25; if(pos<=20)return 20;
+  if(pos<=30)return 10; if(pos<=40)return 5; return 2;
+}
+function calcPts(g){
+  if(!g)return 0;
+  return posPoints(g.position,g.madeCut)+(g.eagles||0)*3+(g.hio||0)*10;
+}
+function formatScore(n){
+  if(n===0||n==='E'||n===''||n===undefined)return'E';
+  const v=parseInt(n)||0; return v>0?'+'+v:String(v);
+}
+
+// ── State ────────────────────────────────────────────────────────────────
+let S={view:'login',email:'',tab:'standings',users:{},leaderboard:[],adminMode:false,lastUpdated:null};
+try{const d=localStorage.getItem('masters26');if(d){const p=JSON.parse(d);S.users=p.users||{};S.leaderboard=p.leaderboard||[];S.lastUpdated=p.lastUpdated||null;}}catch(e){}
+function save(){try{localStorage.setItem('masters26',JSON.stringify({users:S.users,leaderboard:S.leaderboard,lastUpdated:S.lastUpdated}));}catch(e){}}
+
+function scoreUser(email){
+  const u=S.users[email]; if(!u||!u.picks)return{current:0,potential:0,breakdown:[]};
+  let cur=0,pot=0,bd=[];
+  u.picks.forEach(name=>{
+    if(!name)return;
+    const g=S.leaderboard.find(r=>r.name.toLowerCase()===name.toLowerCase());
+    const c=g?calcPts(g):0;
+    const p=g?(g.madeCut===false?0:100+(g.eagles||0)*3+(g.hio||0)*10):100;
+    cur+=c; pot+=p; bd.push({name,current:c,potential:p,g});
+  });
+  return{current:cur,potential:pot,breakdown:bd};
+}
+function standings(){
+  return Object.entries(S.users)
+    .filter(([,u])=>u.picks&&u.picks.some(p=>p))
+    .map(([email,u])=>{const sc=scoreUser(email);return{email,name:u.name||email.split('@')[0],...sc};})
+    .sort((a,b)=>b.current-a.current||b.potential-a.potential);
+}
+function displayName(email){const u=S.users[email];return(u&&u.name)?u.name:email.split('@')[0];}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function render(){document.getElementById('root').innerHTML=S.view==='login'?renderLogin():renderApp();bind();}
+
+function renderLogin(){return`
+<div style="max-width:420px;margin:3rem auto">
+  <div style="text-align:center;margin-bottom:2rem">
+    <div style="font-size:40px;margin-bottom:8px">⛳</div>
+    <h1 style="font-size:24px;font-weight:700;color:#1a5c2e">Masters Pool 2026</h1>
+    <p style="font-size:13px;color:#888;margin-top:6px">Augusta National · April 9–12, 2026</p>
+  </div>
+  <div class="card">
+    <div class="alert alert-gold" style="margin-bottom:1rem">Enter your email to join the pool or view your existing picks. No password needed.</div>
+    <label>Email address</label>
+    <input type="email" id="inp-email" placeholder="you@example.com" value="${S.email}" style="margin-bottom:12px">
+    <label>Your display name</label>
+    <input type="text" id="inp-name" placeholder="e.g. Jake" style="margin-bottom:16px">
+    <button class="btn btn-primary" style="width:100%" id="btn-login">Enter the Pool →</button>
+    <div class="divider"></div>
+    <div style="text-align:center"><button class="btn btn-sm" id="btn-admin">Admin Login</button></div>
+  </div>
+</div>`;}
+
+function renderApp(){
+  const tabs=[{id:'standings',label:'Standings'},{id:'my-picks',label:'My Picks'},{id:'golfers',label:'Golfers'},{id:'scoring',label:'Scoring'}];
+  if(S.adminMode)tabs.push({id:'admin',label:'⚙ Admin'});
+  return`
+<div class="header">
+  <div><h1>⛳ Masters Pool 2026</h1><div class="header-sub">Welcome back, ${displayName(S.email)} · Augusta National, April 9–12</div></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    ${S.lastUpdated?`<span class="badge">Updated ${S.lastUpdated}</span>`:''}
+    <button class="btn btn-sm" id="btn-logout" style="background:rgba(255,255,255,0.15);border-color:transparent;color:#fff">Sign out</button>
+  </div>
+</div>
+<div class="tab-bar">${tabs.map(t=>`<button class="tab${S.tab===t.id?' active':''}" data-tab="${t.id}">${t.label}</button>`).join('')}</div>
+${S.tab==='standings'?renderStandings():''}
+${S.tab==='my-picks'?renderMyPicks():''}
+${S.tab==='golfers'?renderGolfers():''}
+${S.tab==='scoring'?renderScoring():''}
+${S.tab==='admin'?renderAdmin():''}
+`;}
+
+function renderStandings(){
+  const list=standings();
+  const me=scoreUser(S.email);
+  return`
+<div class="grid2" style="margin-bottom:1rem">
+  <div class="stat-card"><div class="stat-val">${me.current}</div><div class="stat-lbl">My current points</div></div>
+  <div class="stat-card"><div class="stat-val" style="color:#2d7d9a">${me.potential}</div><div class="stat-lbl">My max potential</div></div>
+</div>
+<div class="card">
+  <div class="card-title">${list.length} pool players · live standings</div>
+  ${!list.length?'<div class="empty">No picks submitted yet — be the first!</div>':''}
+  <div style="display:grid;grid-template-columns:36px 1fr 80px 80px;gap:8px;padding:0 12px 8px;font-size:11px;color:#999;font-weight:600">
+    <span></span><span>Pool Player</span><span style="text-align:right">Points</span><span style="text-align:right">Max Pot.</span>
+  </div>
+  ${list.map((s,i)=>{
+    const isMe=s.email===S.email;
+    const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+    const picks=(S.users[s.email]?.picks||[]).filter(p=>p);
+    return`<div class="standings-row${isMe?' me':''}">
+      <div class="rank-badge ${rc}">${i+1}</div>
+      <div>
+        <div style="font-weight:600">${s.name}${isMe?' <span style="font-size:10px;background:#1a5c2e;color:#fff;border-radius:3px;padding:1px 5px">you</span>':''}</div>
+        <div style="margin-top:3px">${picks.map(p=>{
+          const g=S.leaderboard.find(r=>r.name.toLowerCase()===p.toLowerCase());
+          const c=g?calcPts(g):0;
+          return`<span class="golfer-tag">${p.split(' ').slice(-1)[0].replace('a-','')} <span class="pts">${c}pt</span></span>`;
+        }).join('')}</div>
+      </div>
+      <div style="text-align:right;font-weight:700;font-size:16px;color:#1a5c2e">${s.current}</div>
+      <div style="text-align:right" class="potential">${s.potential}</div>
+    </div>`;
+  }).join('')}
+</div>`;}
+
+function renderMyPicks(){
+  const u=S.users[S.email]||{};
+  const picks=u.picks||['','','',''];
+  const sc=scoreUser(S.email);
+  return`
+<div class="card">
+  <div class="card-title">My 4 golfer picks — 2026 Masters</div>
+  <div class="alert alert-info" style="margin-bottom:1rem">Choose any 4 golfers from the confirmed 91-player 2026 Masters field. Multiple pool members may pick the same golfer.</div>
+  ${[0,1,2,3].map(i=>`
+  <div style="margin-bottom:10px">
+    <label>Pick ${i+1}</label>
+    <input list="field-list" class="pick-inp" data-i="${i}" placeholder="Start typing a name..." value="${picks[i]||''}">
+  </div>`).join('')}
+  <datalist id="field-list">${FIELD_2026.map(g=>`<option value="${g}">`).join('')}</datalist>
+  <button class="btn btn-primary" id="btn-save-picks">Save My Picks</button>
+  <span id="save-msg" style="margin-left:12px;font-size:13px;color:#1a5c2e"></span>
+</div>
+${picks.some(p=>p)?`
+<div class="card">
+  <div class="card-title">My pick breakdown</div>
+  <table class="tbl">
+    <thead><tr><th>Golfer</th><th>Position</th><th>Score</th><th>Current Pts</th><th>Max Potential</th></tr></thead>
+    <tbody>
+    ${sc.breakdown.map(b=>{
+      const g=b.g;
+      const sc2=g?parseInt(g.score)||0:null;
+      return`<tr>
+        <td style="font-weight:600">${b.name.replace('a-','')}</td>
+        <td>${g?(g.madeCut===false?'<span class="cut-badge">CUT</span>':`T${g.position}`):'<span style="color:#ccc">—</span>'}</td>
+        <td>${g&&sc2!==null?`<span class="${sc2<0?'score-neg':sc2>0?'score-pos':'score-e'}">${formatScore(g.score)}</span>`:'—'}</td>
+        <td style="font-weight:700;color:#1a5c2e">${b.current}</td>
+        <td class="potential">${b.potential}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+    <tfoot><tr style="font-weight:700;background:#f5f5f0">
+      <td colspan="3" style="padding:8px">Total</td>
+      <td style="padding:8px;color:#1a5c2e">${sc.current} pts</td>
+      <td style="padding:8px" class="potential">${sc.potential} max</td>
+    </tr></tfoot>
+  </table>
+</div>`:''}
+`;}
+
+function renderGolfers(){
+  const sorted=[...S.leaderboard].sort((a,b)=>a.position-b.position);
+  return`
+<div class="card">
+  <div class="card-title">2026 Masters leaderboard · ${sorted.length} of 91 entered</div>
+  ${!sorted.length?`<div class="empty">No scores yet — leaderboard will update once the tournament begins April 9.</div>`:`
+  <table class="tbl">
+    <thead><tr><th>Pos</th><th>Golfer</th><th>Score</th><th>Thru</th><th>Eagles</th><th>HiO</th><th>Points</th></tr></thead>
+    <tbody>
+    ${sorted.map(g=>{
+      const pts=calcPts(g);
+      const sc=parseInt(g.score)||0;
+      return`<tr>
+        <td style="font-weight:700">${g.madeCut===false?'<span class="cut-badge">CUT</span>':g.position}</td>
+        <td style="font-weight:600">${g.name.replace('a-','')}</td>
+        <td><span class="${sc<0?'score-neg':sc>0?'score-pos':'score-e'}">${formatScore(g.score)}</span></td>
+        <td style="color:#888">${g.thru||'—'}</td>
+        <td style="text-align:center">${g.eagles>0?`<span style="color:#1a5c2e;font-weight:700">${g.eagles}</span>`:'—'}</td>
+        <td style="text-align:center">${g.hio>0?`<span style="color:#c0392b;font-weight:700">${g.hio}</span>`:'—'}</td>
+        <td style="font-weight:700;color:#1a5c2e">${pts}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:#aaa;margin-top:8px">Eagles = +3 pts each · Hole-in-ones = +10 pts each</p>`}
+</div>`;}
+
+function renderScoring(){
+  return`
+<div class="card">
+  <div class="card-title">Scoring system</div>
+  <table class="tbl">
+    <thead><tr><th>Finishing Position</th><th>Points Awarded</th></tr></thead>
+    <tbody>${POINTS_TABLE.map((r,i)=>`<tr style="${i===0?'background:#fdf6e3':''}"><td style="${i===0?'font-weight:700':''}">${r.label}</td><td style="font-weight:700;color:#1a5c2e">${r.pts}</td></tr>`).join('')}</tbody>
+  </table>
+  <div class="divider"></div>
+  <div style="font-weight:600;margin-bottom:10px">Bonus Points</div>
+  <div style="display:flex;gap:12px">
+    <div class="stat-card" style="flex:1"><div class="stat-val">+3</div><div class="stat-lbl">per Eagle</div></div>
+    <div class="stat-card" style="flex:1"><div class="stat-val" style="color:#c0392b">+10</div><div class="stat-lbl">per Hole-in-One</div></div>
+  </div>
+  <div class="divider"></div>
+  <p style="font-size:12px;color:#888;line-height:1.6"><strong>Potential points</strong> shows the max you could earn if your golfers win — used as a tiebreaker. Missed-cut golfers score 0. Amateurs (marked a-) are scored the same as pros.</p>
+</div>`;}
+
+function renderAdmin(){
+  const rows=S.leaderboard.length?S.leaderboard:[{name:'',position:1,score:'E',thru:'F',eagles:0,hio:0,madeCut:true}];
+  return`
+<div class="card">
+  <div class="card-title">Update golfer scores</div>
+  <div class="alert alert-info" style="margin-bottom:1rem">
+    Copy current standings from <strong>masters.com</strong> or <strong>ESPN</strong>. Update after each round. Eagles and hole-in-ones are cumulative totals for the whole tournament.
+  </div>
+  <div style="overflow-x:auto">
+  <div style="min-width:580px">
+    <div style="display:grid;grid-template-columns:1.8fr 48px 58px 45px 48px 62px 60px 28px;gap:5px;padding:0 0 6px;font-size:10px;font-weight:600;color:#999;text-transform:uppercase">
+      <span>Golfer Name</span><span>Pos</span><span>Score</span><span>Thru</span><span>Eagles</span><span>HiO</span><span>Made Cut</span><span></span>
+    </div>
+    <div id="admin-rows">
+    ${rows.map((g,i)=>adminRow(g,i)).join('')}
+    </div>
+  </div>
+  </div>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-sm" id="btn-add-row">+ Add Golfer</button>
+    <button class="btn btn-primary" id="btn-save-lb">Save Leaderboard</button>
+    <button class="btn btn-sm btn-danger" id="btn-clear-lb">Clear All</button>
+  </div>
+  <span id="lb-msg" style="display:block;margin-top:8px;font-size:13px;color:#1a5c2e"></span>
+</div>
+<div class="card">
+  <div class="card-title">Registered pool players (${Object.keys(S.users).filter(e=>e!=='admin@pool.com').length})</div>
+  ${Object.entries(S.users).filter(([e])=>e!=='admin@pool.com').length===0
+    ?'<div class="empty">No pool players yet</div>'
+    :`<table class="tbl"><thead><tr><th>Email</th><th>Name</th><th>Picks</th><th>Points</th></tr></thead><tbody>
+    ${Object.entries(S.users).filter(([e])=>e!=='admin@pool.com').map(([email,u])=>{
+      const sc=scoreUser(email);
+      return`<tr><td style="font-size:12px">${email}</td><td>${u.name||'—'}</td><td style="font-size:12px">${(u.picks||[]).filter(p=>p).join(', ')||'—'}</td><td style="font-weight:700;color:#1a5c2e">${sc.current}</td></tr>`;
+    }).join('')}
+    </tbody></table>`}
+</div>`;}
+
+function adminRow(g,i){
+  return`<div class="admin-row" data-i="${i}" style="display:grid;grid-template-columns:1.8fr 48px 58px 45px 48px 62px 60px 28px;gap:5px;margin-bottom:5px;align-items:center">
+    <input list="field-list-admin" class="ar-name" placeholder="Golfer name" value="${g.name||''}">
+    <input type="number" class="ar-pos" min="1" max="200" value="${g.position||1}" style="text-align:center">
+    <input class="ar-score" placeholder="E" value="${g.score||'E'}" style="text-align:center">
+    <input class="ar-thru" placeholder="F" value="${g.thru||'F'}" style="text-align:center">
+    <input type="number" class="ar-eagles" min="0" value="${g.eagles||0}" style="text-align:center">
+    <input type="number" class="ar-hio" min="0" value="${g.hio||0}" style="text-align:center">
+    <select class="ar-cut"><option value="true" ${g.madeCut!==false?'selected':''}>Yes</option><option value="false" ${g.madeCut===false?'selected':''}>No</option></select>
+    <button class="btn btn-sm rm-btn" style="padding:4px 6px;color:#c0392b;border-color:#f0b0b0">×</button>
+  </div>`;
+}
+
+// ── Bind ──────────────────────────────────────────────────────────────────
+function bind(){
+  const $=id=>document.getElementById(id);
+  const qsa=sel=>document.querySelectorAll(sel);
+
+  if($('btn-login')){
+    $('btn-login').onclick=()=>{
+      const email=($('inp-email').value||'').trim().toLowerCase();
+      const name=($('inp-name').value||'').trim();
+      if(!email||!email.includes('@')){alert('Please enter a valid email address.');return;}
+      S.email=email;
+      if(!S.users[email])S.users[email]={picks:['','','','']};
+      if(name)S.users[email].name=name;
+      save(); S.view='app'; S.tab='standings'; render();
+    };
+    $('btn-admin').onclick=()=>{
+      const pw=prompt('Admin password:');
+      if(pw==='masters2026'){
+        S.adminMode=true; S.email='admin@pool.com';
+        if(!S.users['admin@pool.com'])S.users['admin@pool.com']={name:'Admin',picks:[]};
+        S.view='app'; S.tab='admin'; render();
+      } else if(pw!==null) alert('Incorrect password.');
+    };
+  }
+
+  qsa('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();});
+
+  if($('btn-logout'))$('btn-logout').onclick=()=>{S.view='login';S.adminMode=false;render();};
+
+  if($('btn-save-picks')){
+    $('btn-save-picks').onclick=()=>{
+      const picks=Array.from(qsa('.pick-inp')).map(i=>i.value.trim());
+      S.users[S.email].picks=picks; save();
+      $('save-msg').textContent='✓ Saved!';
+      setTimeout(()=>{$('save-msg').textContent='';render();},1500);
+    };
+  }
+
+  if($('btn-add-row')){
+    $('btn-add-row').onclick=()=>{
+      const c=$('admin-rows');
+      const i=c.querySelectorAll('.admin-row').length;
+      const d=document.createElement('div');
+      d.innerHTML=adminRow({name:'',position:i+1,score:'E',thru:'F',eagles:0,hio:0,madeCut:true},i);
+      c.appendChild(d.firstElementChild);
+      bindRm();
+    };
+  }
+
+  if($('btn-save-lb')){
+    $('btn-save-lb').onclick=()=>{
+      const rows=qsa('.admin-row');
+      const lb=[];
+      rows.forEach(row=>{
+        const name=row.querySelector('.ar-name').value.trim();
+        if(!name)return;
+        lb.push({
+          name,
+          position:parseInt(row.querySelector('.ar-pos').value)||1,
+          score:row.querySelector('.ar-score').value||'E',
+          thru:row.querySelector('.ar-thru').value||'F',
+          eagles:parseInt(row.querySelector('.ar-eagles').value)||0,
+          hio:parseInt(row.querySelector('.ar-hio').value)||0,
+          madeCut:row.querySelector('.ar-cut').value==='true'
+        });
+      });
+      S.leaderboard=lb;
+      const now=new Date();
+      S.lastUpdated=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      save();
+      const msg=$('lb-msg'); msg.textContent='✓ Leaderboard saved! All standings updated.';
+      setTimeout(()=>{msg.textContent='';},2500);
+    };
+  }
+
+  if($('btn-clear-lb')){
+    $('btn-clear-lb').onclick=()=>{if(confirm('Clear all leaderboard data?')){S.leaderboard=[];save();render();}};
+  }
+
+  bindRm();
+
+  // Admin field datalist
+  const existing=document.getElementById('field-list-admin');
+  if(!existing&&$('admin-rows')){
+    const dl=document.createElement('datalist');
+    dl.id='field-list-admin';
+    dl.innerHTML=FIELD_2026.map(g=>`<option value="${g}">`).join('');
+    document.body.appendChild(dl);
+  }
+}
+
+function bindRm(){
+  document.querySelectorAll('.rm-btn').forEach(b=>{
+    b.onclick=()=>{const row=b.closest('.admin-row');if(row)row.remove();};
+  });
+}
+
+render();
+</script>
+</body>
+</html>
