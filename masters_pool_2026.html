@@ -90,7 +90,45 @@ const FIELD_2026 = [
   "a-Fifa Laopakdee","a-Mateo Pulcini"
 ].sort((a,b)=>a.replace('a-','').localeCompare(b.replace('a-','')));
 
-// ── Scoring ───────────────────────────────────────────────────────────────
+async function fetchLeaderboard() {
+  try {
+    const res = await fetch(
+      "https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard"
+    );
+
+    const data = await res.json();
+
+    const mastersEvent = data.events.find(e =>
+      e.name.includes("Masters")
+    );
+
+    if (!mastersEvent) {
+      console.log("Masters not active yet");
+      return;
+    }
+
+    const golfers = mastersEvent.competitions[0].competitors;
+
+    S.leaderboard = golfers.map(g => ({
+      name: g.athlete.displayName,
+      position: parseInt(g.curatedRank?.current) || 99,
+      score: g.score,
+      thru: g.status?.type?.shortDetail || ""
+      eagles: 0,
+      hio: 0,
+      madeCut: true
+    }));
+
+    S.lastUpdated = new Date().toLocaleTimeString();
+    save();
+    render();
+
+  } catch (err) {
+    console.error("Leaderboard fetch failed", err);
+  }
+}
+  
+  // ── Scoring ───────────────────────────────────────────────────────────────
 const POINTS_TABLE = [
   {label:"1st",pts:100},{label:"2nd",pts:75},{label:"3rd",pts:60},
   {label:"4th",pts:50},{label:"5th",pts:45},{label:"6–10",pts:35},
@@ -451,6 +489,9 @@ function bindRm(){
 }
 
 render();
+
+fetchLeaderboard();
+setInterval(fetchLeaderboard, 60000);
 </script>
 </body>
 </html>
